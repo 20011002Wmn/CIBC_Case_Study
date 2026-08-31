@@ -76,4 +76,9 @@ The desired outcome of the pipeline will be:
 
 ## Data Flow
 
-![Client 360 Architecture](Client360_Cloud_Based_Architecture.png)
+![Client 360 Data Flow](Client360_Data_Flow_Diagram.png)
+
+## Entity Relationship Diagram
+
+![Client 360 ERD](ERD.pdf)
+
