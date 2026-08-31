@@ -80,5 +80,65 @@ The desired outcome of the pipeline will be:
 
 ## Entity Relationship Diagram
 
-![Client 360 ERD](ERD.pdf)
+![Client 360 ERD](ERD.png)
 
+## Key Design Decision
+
+### 1. Source-Specific Loading Strategy
+
+A source-specific loading strategy was selected based on the conceptual behavior of each dataset. `RAW_CLIENT` uses a full overwrite load, while the event and activity-based datasets use incremental loading.
+
+### 2. Incremental Load Deduplication
+
+Left anti joins are used during incremental ingestion to prevent records already موجود in the raw Delta layer from being loaded again.
+
+### 3. Product Holding Period Calculation
+
+`C360_CLIENT_PRODUCTS` uses the `LEAD` window function to derive and update `END_DATE`, allowing consecutive product events to define the effective holding period of a product.
+
+### 4. Different Signal Aggregation Logic
+
+Although `C360_CLIENT_PRODUCT_SIGNALS` and `C360_CLIENT_BANKING_SIGNALS` have similar client-level signal structures, they represent different business concepts.
+
+- **Product Signals** provide a weekly breakdown of current product holdings and product-related status.
+- **Banking Signals** aggregate one-time banking channel interactions and activity counts within the relevant reporting period.
+
+### 5. Latest Marketing Preference Selection
+
+When multiple marketing preference records exist for the same client, `ROW_NUMBER()` is used to retain the most recent record based on `CONSENT_UPDATE_TIMESTAMP`.
+
+### 6. Pipeline Orchestration
+
+Databricks Jobs orchestrates the pipeline by executing `C360_Ingestion` followed by the dependent `C360_Transformation` task, with scheduled daily execution.
+
+## Pipeline Implementation
+
+The Client 360 pipeline is implemented using two Databricks PySpark notebooks:
+
+- **C360_Ingestion** – Validates source data and loads the source datasets into the Raw Delta layer.
+- **C360_Transformation** – Reads the Raw Delta tables, applies transformation and business logic, performs target validation, and loads the C360 transformed datasets.
+
+The pipeline is orchestrated through the `C360_Daily_Pipeline` Databricks Job:
+
+C360_Ingestion  
+→ C360_Transformation
+
+The transformation process generates the following C360 outputs:
+
+- `C360_CLIENT`
+- `C360_CLIENT_PRODUCTS`
+- `C360_CLIENT_PRODUCT_SIGNALS`
+- `C360_CLIENT_BANKING_SIGNALS`
+- `C360_CLIENT_PREFERENCES`
+
+The job uses Databricks Serverless Compute and is scheduled to run daily at 3:00 AM EST.
+
+## Future Enhancements
+
+The following improvements could be considered for a production-scale implementation:
+
+- CI/CD for automated deployment
+- Automated testing
+- Pipeline monitoring and alerting
+- Enhanced error handling and logging
+- A more comprehensive data quality framework
