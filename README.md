@@ -111,6 +111,10 @@ When multiple marketing preference records exist for the same client, `ROW_NUMBE
 
 Databricks Jobs orchestrates the pipeline by executing `C360_Ingestion` followed by the dependent `C360_Transformation` task, with scheduled daily execution.
 
+### 7. Historical C360 Snapshot Retention
+
+The transformed C360 datasets are stored as daily snapshots using a `snapshot_date` path, allowing historical outputs to be retained while supporting safe reruns within the same day.
+
 ## Pipeline Implementation
 
 The Client 360 pipeline is implemented using two Databricks PySpark notebooks:
@@ -142,3 +146,4 @@ The following improvements could be considered for a production-scale implementa
 - Pipeline monitoring and alerting
 - Enhanced error handling and logging
 - A more comprehensive data quality framework
+- Further evaluate historical data retention, snapshot management, and data lifecycle strategies as the solution evolves toward a larger-scale production implementation.
