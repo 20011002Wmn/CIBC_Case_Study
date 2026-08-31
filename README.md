@@ -69,4 +69,11 @@ The desired outcome of the pipeline will be:
 - C360_CLIENT_PRODUCT_SIGNALS
 - C360_CLIENT_BANKING_SIGNALS
 - C360_CLIENT_PREFERENCES
-  
+
+## Architecture
+
+![Client 360 Architecture](Client360_Cloud_Based_Architecture.png)
+
+## Data Flow
+
+![Client 360 Architecture](Client360_Cloud_Based_Architecture.png)
